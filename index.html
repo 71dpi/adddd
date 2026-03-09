@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adddd</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Syne+Mono&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --fg: #f0f0f0;
+    --dim: #555;
+    --accent: #e8ff47;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Syne Mono', monospace;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── TITLE ── */
+  #title-screen {
+    gap: 0;
+  }
+  .title-eyebrow {
+    font-family: 'Syne Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .title-word {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(72px, 18vw, 160px);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: var(--fg);
+    user-select: none;
+  }
+  .title-word span {
+    display: inline-block;
+    color: var(--accent);
+  }
+  .high-score-block {
+    margin-top: 32px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+  .high-score-block strong {
+    color: var(--fg);
+    font-weight: 400;
+  }
+  .start-btn {
+    margin-top: 40px;
+    background: var(--accent);
+    color: #0a0a0a;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 14px 48px;
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.12s;
+  }
+  .start-btn:hover { opacity: 0.85; transform: scale(1.03); }
+  .start-btn:active { transform: scale(0.97); }
+
+  /* ── FOOTER ICONS ── */
+  .icon-bar {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 24px;
+    z-index: 100;
+  }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #2a2a2a;
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--dim);
+    transition: border-color 0.2s, color 0.2s;
+    border-radius: 4px;
+  }
+  .icon-btn:hover { border-color: #555; color: var(--fg); }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .icon-btn .inter-label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: -0.03em;
+    color: inherit;
+  }
+
+  /* ── GAME ── */
+  #game-screen {
+    position: absolute;
+    inset: 0;
+  }
+
+  .floating-number {
+    position: absolute;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .floating-number.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .input-zone {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .input-zone.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .input-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(28px, 8vw, 64px);
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    transition: none;
+  }
+  .number-input {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--fg);
+    color: var(--fg);
+    font-family: 'Syne Mono', monospace;
+    font-size: 28px;
+    text-align: center;
+    width: 180px;
+    outline: none;
+    padding: 6px 0;
+  }
+  .number-input::placeholder { color: #333; }
+
+  .score-hud {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+  .score-hud span { color: var(--fg); }
+
+  .shake { animation: shake 0.35s ease; }
+  @keyframes shake {
+    0%,100%{transform:translateX(-50%)}
+    20%{transform:translateX(calc(-50% - 10px))}
+    40%{transform:translateX(calc(-50% + 10px))}
+    60%{transform:translateX(calc(-50% - 6px))}
+    80%{transform:translateX(calc(-50% + 6px))}
+  }
+
+  /* ── FAIL ── */
+  #fail-screen { gap: 8px; }
+  .fail-label {
+    font-family: 'Syne Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .fail-score {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(80px, 20vw, 180px);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: var(--fg);
+  }
+  .fail-score-sub {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .fail-btns {
+    display: flex;
+    gap: 16px;
+    margin-top: 36px;
+  }
+  .fail-btn {
+    background: transparent;
+    border: 1px solid #333;
+    color: var(--dim);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 12px 32px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    border-radius: 3px;
+  }
+  .fail-btn:hover { border-color: var(--fg); color: var(--fg); }
+  .fail-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0a;
+  }
+  .fail-btn.primary:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div class="screen active" id="title-screen">
+  <div class="title-eyebrow">a math game</div>
+  <div class="title-word">Add<span id="title-ds">d</span></div>
+  <div class="high-score-block">High Score &nbsp;<strong id="hi-score-display">0</strong></div>
+  <button class="start-btn" id="start-btn">Play</button>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="game-screen">
+  <div class="score-hud">Score &nbsp;<span id="score-display">0</span></div>
+  <div class="input-zone" id="input-zone">
+    <div class="input-label" id="prompt-label">add</div>
+    <input class="number-input" id="answer-input" type="number" inputmode="numeric" placeholder="?" autocomplete="off">
+  </div>
+</div>
+
+<!-- FAIL -->
+<div class="screen" id="fail-screen">
+  <div class="fail-label">game over</div>
+  <div class="fail-score" id="fail-score-num">0</div>
+  <div class="fail-score-sub" id="fail-score-sub"></div>
+  <div class="fail-btns">
+    <button class="fail-btn" id="title-btn">Title</button>
+    <button class="fail-btn primary" id="retry-btn">Play Again</button>
+  </div>
+</div>
+
+<!-- ICON BAR (always visible) -->
+<div class="icon-bar">
+  <a class="icon-btn" href="https://71dpi.github.io" target="_blank" title="71dpi">
+    <span class="inter-label">71</span>
+  </a>
+  <button class="icon-btn" id="share-btn" title="Share">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+    </svg>
+  </button>
+  <a class="icon-btn" href="https://ko-fi.com/71dpi" target="_blank" title="Buy me a coffee">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+      <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+      <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+// ── COLOURS ──────────────────────────────────────────────────────────────────
+const COLORS = [
+  '#FF6B6B','#FF9F43','#FFEAA7','#55EFC4','#74B9FF',
+  '#A29BFE','#FD79A8','#00CEC9','#FDCB6E','#6C5CE7',
+  '#E17055','#00B894','#0984E3','#E84393'
+];
+
+function randColor() {
+  return COLORS[Math.floor(Math.random() * COLORS.length)];
+}
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let score = 0;
+let highScore = 0;
+let promptDs = 1; // "add" + this many extra d's
+let currentAnswer = 0;
+let sequence = [];
+let seqIndex = 0;
+let floatingEls = [];
+let displayTimer = null;
+let gameActive = false;
+
+// ── DIFFICULTY ───────────────────────────────────────────────────────────────
+function difficulty(sc) {
+  // returns { count, displayMs, maxDigits }
+  const lvl = sc; // score IS the level (0-based)
+  // count: 2 → 6 over ~20 levels
+  const count = Math.min(6, 2 + Math.floor(lvl / 8));
+  // displayMs: 2000 → 500 over ~48 levels
+  const displayMs = Math.max(500, 2000 - lvl * 31.25);
+  // digits: 1 → 4 over ~36 levels
+  const digits = Math.min(4, 1 + Math.floor(lvl / 10));
+  return { count, displayMs, digits };
+}
+
+function randNum(digits) {
+  const min = digits === 1 ? 1 : Math.pow(10, digits - 1);
+  const max = Math.pow(10, digits) - 1;
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// ── SCREENS ──────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── GAME ─────────────────────────────────────────────────────────────────────
+function startGame() {
+  score = 0;
+  promptDs = 1;
+  showScreen('game-screen');
+  document.getElementById('score-display').textContent = score;
+  gameActive = true;
+  nextRound();
+}
+
+function nextRound() {
+  clearFloaters();
+  const iz = document.getElementById('input-zone');
+  iz.classList.remove('show');
+  document.getElementById('answer-input').value = '';
+
+  const { count, displayMs, digits } = difficulty(score);
+  const nums = Array.from({ length: count }, () => randNum(digits));
+  currentAnswer = nums.reduce((a, b) => a + b, 0);
+  sequence = nums;
+  seqIndex = 0;
+
+  showNextInSequence(displayMs, () => {
+    // all shown — wait a tiny beat then show input
+    setTimeout(() => showInput(), 150);
+  });
+}
+
+function showNextInSequence(displayMs, done) {
+  if (seqIndex >= sequence.length) { done(); return; }
+
+  const num = sequence[seqIndex];
+  seqIndex++;
+
+  const el = makeFloater(num);
+  document.getElementById('game-screen').appendChild(el);
+  floatingEls.push(el);
+
+  // show
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => el.classList.add('show'));
+  });
+
+  displayTimer = setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      showNextInSequence(displayMs, done);
+    }, 200);
+  }, displayMs);
+}
+
+function makeFloater(num) {
+  const el = document.createElement('div');
+  el.className = 'floating-number';
+  el.textContent = num;
+  el.style.color = randColor();
+
+  // font size based on digit count
+  const digits = String(num).length;
+  const size = Math.max(40, 120 - digits * 18);
+  el.style.fontSize = size + 'px';
+
+  // random position (keep within viewport safely)
+  const pad = 120;
+  const x = pad + Math.random() * (window.innerWidth - pad * 2);
+  const y = pad + Math.random() * (window.innerHeight - pad * 2.5);
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.transform = 'translate(-50%, -50%) scale(0.7)';
+
+  return el;
+}
+
+function clearFloaters() {
+  floatingEls.forEach(el => { if (el.parentNode) el.parentNode.removeChild(el); });
+  floatingEls = [];
+  if (displayTimer) { clearTimeout(displayTimer); displayTimer = null; }
+}
+
+function showInput() {
+  const iz = document.getElementById('input-zone');
+  // build prompt label: "add" + extra d's
+  const label = 'ad' + 'd'.repeat(promptDs);
+  document.getElementById('prompt-label').textContent = label;
+  iz.classList.add('show');
+  setTimeout(() => document.getElementById('answer-input').focus(), 50);
+}
+
+function handleAnswer(val) {
+  if (!gameActive) return;
+  const guess = parseInt(val, 10);
+  if (isNaN(guess)) return;
+
+  if (guess === currentAnswer) {
+    score++;
+    promptDs++;
+    document.getElementById('score-display').textContent = score;
+    nextRound();
+  } else {
+    // wrong
+    const iz = document.getElementById('input-zone');
+    iz.classList.add('shake');
+    iz.addEventListener('animationend', () => iz.classList.remove('shake'), { once: true });
+    document.getElementById('answer-input').value = '';
+    document.getElementById('answer-input').focus();
+
+    setTimeout(() => {
+      gameOver();
+    }, 400);
+  }
+}
+
+function gameOver() {
+  gameActive = false;
+  clearFloaters();
+  if (score > highScore) {
+    highScore = score;
+    document.getElementById('hi-score-display').textContent = highScore;
+    // animate title ds
+    const td = document.getElementById('title-ds');
+    td.textContent = 'd'.repeat(Math.min(promptDs, 8));
+  }
+
+  document.getElementById('fail-score-num').textContent = score;
+  const sub = score === 1 ? '1 round survived' : `${score} rounds survived`;
+  document.getElementById('fail-score-sub').textContent = sub;
+  showScreen('fail-screen');
+}
+
+// ── SHARE ────────────────────────────────────────────────────────────────────
+document.getElementById('share-btn').addEventListener('click', () => {
+  const url = 'https://71dpi.github.io/gaems/vol1/#adddd';
+  if (navigator.share) {
+    navigator.share({ title: 'Adddd', url }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById('share-btn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      setTimeout(() => { btn.innerHTML = orig; }, 1500);
+    });
+  }
+});
+
+// ── BUTTONS ──────────────────────────────────────────────────────────────────
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('retry-btn').addEventListener('click', startGame);
+document.getElementById('title-btn').addEventListener('click', () => showScreen('title-screen'));
+
+document.getElementById('answer-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    handleAnswer(e.target.value);
+  }
+});
+
+// also submit on blur with a valid value
+document.getElementById('answer-input').addEventListener('change', (e) => {
+  if (document.getElementById('input-zone').classList.contains('show')) {
+    handleAnswer(e.target.value);
+  }
+});
+
+// init high score display
+document.getElementById('hi-score-display').textContent = highScore;
+</script>
+</body>
+</html>
